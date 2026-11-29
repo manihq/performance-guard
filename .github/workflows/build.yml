@@ -33,7 +33,7 @@ jobs:
             echo "::error::performanceGuardCheck should have failed"
             exit 1
           fi
-          grep "InvoiceRepository#loadInvoices" sample/build/performance-guard/performance-check.txt | grep FAIL
+          grep "CardRepository#loadCards" sample/build/performance-guard/performance-check.txt | grep FAIL
 
       - name: "Sample: Android app builds with instrumentation"
         run: ./gradlew -p sample :app:assembleDebug -PperformanceGuard=true

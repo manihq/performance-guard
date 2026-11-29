@@ -20,4 +20,4 @@ includeBuild("..")
 
 rootProject.name = "performance-guard-sample"
 
-include(":core", ":feature-invoice", ":feature-customer", ":feature-dashboard", ":app")
+include(":core", ":feature-cards", ":feature-profile", ":feature-dashboard", ":app")

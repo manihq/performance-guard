@@ -11,9 +11,9 @@ percentiles against a committed baseline. If `p95` got 30 % slower, CI fails and
 function.
 
 ```kotlin
-class InvoiceRepository(private val api: InvoiceApi) {
+class CardRepository(private val api: CardApi) {
     @PerformanceGuard
-    suspend fun loadInvoices(customerId: String): List<Invoice> = api.fetch(customerId)
+    suspend fun loadCards(ownerId: String): List<Card> = api.fetch(ownerId)
 }
 ```
 
@@ -23,9 +23,9 @@ Performance Guard: FAIL
 
 Status  Function                        Change                   Detail
 ------  ------------------------------  -----------------------  -------------------------
-PASS    CustomerRepository#search       P95 10.1ms → 10.2ms      within thresholds
-FAIL    InvoiceRepository#loadInvoices  P95 20.2ms → 35.3ms      P95 +74.8% (limit +25.0%)
-PASS    invoice.formatAmount            P95 2.1ms → 2.1ms        within thresholds
+PASS    ProfileRepository#search        P95 10.1ms → 10.2ms      within thresholds
+FAIL    CardRepository#loadCards        P95 20.2ms → 35.3ms      P95 +74.8% (limit +25.0%)
+PASS    cards.shortTitle                P95 2.1ms → 2.1ms        within thresholds
 
 Summary: 2 PASS, 1 FAIL
 ```
@@ -56,7 +56,7 @@ switched off: the bytecode is identical to a build without Performance Guard.
 ## How it works, end to end
 
 ```text
- 1  @PerformanceGuard suspend fun loadInvoices(...)         your code
+ 1  @PerformanceGuard suspend fun loadCards(...)            your code
           │
           ├─ 2  KSP processor ─────► META-INF/performance-guard/<module>.json
           │                          (every guarded function, with a stable ID)
@@ -174,9 +174,9 @@ You don't add any of these dependencies yourself.
 ```kotlin
 import io.github.manihq.performanceguard.PerformanceGuard
 
-class CustomerRepository(private val dao: CustomerDao) {
+class ProfileRepository(private val dao: ProfileDao) {
     @PerformanceGuard
-    fun search(query: String): List<Customer> = dao.search(query)
+    fun search(query: String): List<Profile> = dao.search(query)
 }
 ```
 
@@ -185,10 +185,10 @@ class CustomerRepository(private val dao: CustomerDao) {
 Any unit test works. Performance Guard measures whatever runs; the test doesn't need to know.
 
 ```kotlin
-class CustomerSearchTest {
+class ProfileSearchTest {
     @Test
     fun search() {
-        val repository = CustomerRepository(FakeCustomerDao(customers = 5_000))
+        val repository = ProfileRepository(FakeProfileDao(profiles = 5_000))
         repeat(50) { assertTrue(repository.search("smith").isNotEmpty()) }
     }
 }
@@ -261,12 +261,12 @@ performanceGuard {
 Per-function, you can give a fixed ID that survives renames and moves:
 
 ```kotlin
-@PerformanceGuard(name = "checkout.placeOrder")
-suspend fun placeOrder(cart: Cart): Order
+@PerformanceGuard(name = "cards.sync")
+suspend fun syncCards(request: SyncRequest): SyncResult
 ```
 
 Without a name, the ID is derived from the declaration, e.g.
-`com.example.checkout.CheckoutRepository#placeOrder(com.example.checkout.Cart)`.
+`com.example.cards.CardRepository#syncCards(com.example.cards.SyncRequest)`.
 Renaming the function or changing parameter types gives it a new ID (reported as `NEW` and
 `REMOVED`, never as a failure).
 
@@ -401,8 +401,8 @@ Exit codes: `0` pass (warnings allowed), `1` regression, `2` usage error, `3` in
 | `performance-guard-report` | Report, baseline and comparison engine | Gradle plugin, CLI |
 | `performance-guard-cli` | Command-line front end for the report engine | Non-Gradle CI |
 
-The [`sample/`](sample) folder is a multi-module project (JVM feature modules plus an Android
-Compose app) that consumes the plugin like a real app. CI runs it end to end on every commit:
+The [`sample/`](sample) folder is a multi-module project (card, profile and dashboard feature
+modules plus an Android Compose app) that consumes the plugin like a real app. CI runs it end to end on every commit:
 it records a baseline, checks that unchanged code passes, and checks that an injected
 15 ms slowdown fails.
 

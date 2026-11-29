@@ -155,7 +155,7 @@ class AggregatorTest {
     fun `short names`() {
         assertEquals("Repo#load", Aggregator.shortName("com.app.Repo#load(kotlin.Int)"))
         assertEquals("parse", Aggregator.shortName("com.app#parse(kotlin.String)"))
-        assertEquals("checkout-flow", Aggregator.shortName("checkout-flow"))
+        assertEquals("cards-sync", Aggregator.shortName("cards-sync"))
     }
 }
 

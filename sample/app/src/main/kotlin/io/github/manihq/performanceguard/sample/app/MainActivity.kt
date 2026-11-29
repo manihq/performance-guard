@@ -22,7 +22,6 @@ import androidx.compose.ui.unit.dp
 import io.github.manihq.performanceguard.PerformanceGuard
 import io.github.manihq.performanceguard.sample.dashboard.Dashboard
 import io.github.manihq.performanceguard.sample.dashboard.DashboardService
-import io.github.manihq.performanceguard.sample.invoice.formatAmount
 import kotlinx.coroutines.launch
 
 class MainActivity : ComponentActivity() {
@@ -42,7 +41,7 @@ class MainActivity : ComponentActivity() {
 
     /** Guarded in the app module too: the debug build measures it on the device. */
     @PerformanceGuard
-    suspend fun refresh(): Dashboard = dashboards.loadDashboard("C1")
+    suspend fun refresh(): Dashboard = dashboards.loadDashboard("U1")
 }
 
 @Composable
@@ -55,9 +54,9 @@ private fun DashboardScreen(load: suspend () -> Dashboard) {
         if (current == null) {
             Text("Tap refresh to load the dashboard.")
         } else {
-            Text("Customers: ${current.customerCount}")
-            Text("Invoices: ${current.totals.count}")
-            Text("Outstanding: ${current.totals.outstandingCents.formatAmount()}")
+            Text("Profiles: ${current.profileCount}")
+            Text("Cards: ${current.cards.count}")
+            Text("Pinned: ${current.cards.pinned}")
         }
         Button(onClick = { scope.launch { dashboard = load() } }) { Text("Refresh") }
     }

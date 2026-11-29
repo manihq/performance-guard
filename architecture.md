@@ -15,7 +15,7 @@ These points go beyond the original spec or deviate from it, and each has a reas
 | D1 | Aggregate **into fixed-size histograms on the hot path**. The bounded event ring buffer still exists but is **off by default**, used only for raw-sample export. | Bounded event buffer → aggregation | Percentiles can't be averaged across processes, modules or test runs, but histograms merge exactly. Writing straight into a histogram needs no background thread, drops nothing, and its memory use is fixed in advance. The ring buffer (with `DROP_OLDEST`/`DROP_NEWEST`) remains for anyone who needs raw samples. |
 | D2 | Add a tiny **`performance-guard-ids`** module | Not listed | KSP and the compiler plugin must produce *byte-identical* IDs from two different code models (KSP symbols vs IR). One shared formatter, plus a test that runs both on the same code, is the only reliable way. |
 | D3 | Split runtime into **`runtime`** (pure JVM) and **`runtime-android`** | One runtime module | Lets the same code run in plain JVM unit tests, so CI can measure without an emulator, and keeps `android.os.Trace` and file-location code out of the core. |
-| D4 | Optional `@PerformanceGuard(name = "invoice.create")` | Annotation with no parameters | Renaming a class changes its derived ID and breaks baseline continuity. An explicit name survives renames. If absent, the derived ID is used, exactly as in the spec. |
+| D4 | Optional `@PerformanceGuard(name = "cards.load")` | Annotation with no parameters | Renaming a class changes its derived ID and breaks baseline continuity. An explicit name survives renames. If absent, the derived ID is used, exactly as in the spec. |
 | D5 | **Reject** `inline`, `@Composable`, local functions, lambdas, constructors, accessors, abstract/expect/external functions, with a compile error | "Do not instrument unless explicitly supported" | Each of these either has no body of its own, gets inlined elsewhere, or (Compose) is rewritten by another compiler plugin in ways a `try/finally` can break. A clear error beats silently skipping. |
 | D6 | **Cancellation is its own outcome**, separate from failures, and excluded from latency percentiles | success/failure | A cancelled coroutine's duration is partial. Counting it as a failure, or folding it into p95, would make screens that get closed early look like regressions. |
 
@@ -26,7 +26,7 @@ These points go beyond the original spec or deviate from it, and each has a reas
 ```text
                        COMPILE TIME (per module, per instrumented variant)
  ┌──────────────────────────────────────────────────────────────────────────────┐
- │  Source: @PerformanceGuard fun createInvoice(...)                            │
+ │  Source: @PerformanceGuard fun loadCards(...)                                │
  │                                                                              │
  │  ┌─────────────┐   validates targets, computes stable IDs                    │
  │  │    KSP      │── writes META-INF/performance-guard/<module>.json ─────┐    │
@@ -93,8 +93,8 @@ performance-guard-cli          ──► report
 performance-guard-gradle-plugin ─► report, Kotlin Gradle Plugin API, KSP Gradle plugin,
                                    AGP API (all compileOnly except report)
 
-sample-app/  (separate included build so it consumes the plugin like a real user)
-  app ──► feature-invoice, feature-customer, feature-dashboard, core
+sample/  (separate included build so it consumes the plugin like a real user)
+  app ──► feature-cards, feature-profile, feature-dashboard, core
 ```
 
 What ends up where:
@@ -112,11 +112,11 @@ Rule enforced by the build: runtime never depends on `report` (keeps app size an
 
 ## C. Data flow: from annotation to `performance-report.json`
 
-1. **Developer** writes `@PerformanceGuard suspend fun createInvoice(request: InvoiceRequest): Invoice` in module `:feature-invoice`.
-2. **Gradle plugin** has already configured the variant as instrumented. It passes KSP the option `performanceGuard.module=:feature-invoice`, adds the compiler plugin with `enabled=true`, and adds the runtime dependencies.
+1. **Developer** writes `@PerformanceGuard suspend fun loadCards(query: CardQuery): List<Card>` in module `:feature-cards`.
+2. **Gradle plugin** has already configured the variant as instrumented. It passes KSP the option `performanceGuard.module=:feature-cards`, adds the compiler plugin with `enabled=true`, and adds the runtime dependencies.
 3. **KSP** finds the function, validates it (D5), computes
-   `com.company.invoice.InvoiceRepository#createInvoice(com.company.invoice.InvoiceRequest)`
-   and writes `META-INF/performance-guard/feature-invoice.json`:
+   `com.company.cards.CardRepository#loadCards(com.company.cards.CardQuery)`
+   and writes `META-INF/performance-guard/feature-cards.json`:
    `{id, displayName, module, packageName, className, functionName, sourceFile, line, suspend}`.
    The output is sorted by ID, so it's byte-for-byte deterministic.
 4. **Compiler plugin** visits the same function in IR, computes the same ID through `ids`, and creates one static *site* field per function in that file:
@@ -191,7 +191,7 @@ With tracing enabled, sites call the installed `Tracer`. On Android, normal func
 ```text
 <owner>#<receiver?><name>(<param types>)
 
-owner       class: fully qualified (com.company.invoice.InvoiceRepository)
+owner       class: fully qualified (com.company.cards.CardRepository)
             top-level: the package (renaming the file mustn't change the ID)
 receiver    extension receiver type followed by '.'
 name        source name

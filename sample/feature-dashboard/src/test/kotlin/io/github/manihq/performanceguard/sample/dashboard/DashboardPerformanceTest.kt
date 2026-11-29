@@ -8,6 +8,6 @@ class DashboardPerformanceTest {
     @Test
     fun loadsDashboard() = runBlocking {
         val service = DashboardService()
-        repeat(35) { assertEquals(25, service.loadDashboard("C1").totals.count) }
+        repeat(35) { assertEquals(25, service.loadDashboard("U1").cards.count) }
     }
 }

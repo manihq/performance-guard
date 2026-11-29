@@ -24,7 +24,7 @@ public data class DeclarationKey(
  * Normalisation rules the callers apply before building a [DeclarationKey]:
  * - type aliases are expanded;
  * - nullability is dropped (`String?` → `kotlin.String`);
- * - type arguments are dropped (`List<Invoice>` → `kotlin.collections.List`);
+ * - type arguments are dropped (`List<Card>` → `kotlin.collections.List`);
  * - a type parameter becomes its first upper bound, or `kotlin.Any`;
  * - a `vararg` of a primitive becomes `kotlin.<Primitive>Array`, any other vararg `kotlin.Array`;
  * - `suspend` and the module are not part of the ID.
@@ -53,7 +53,7 @@ public object PerformanceIds {
         explicitName?.trim()?.takeIf { it.isNotEmpty() } ?: format(key)
 
     /**
-     * Short, readable label for reports: `InvoiceRepository#createInvoice`.
+     * Short, readable label for reports: `CardRepository#loadCards`.
      * Explicit names are shown as they are.
      */
     public fun displayName(id: String): String {

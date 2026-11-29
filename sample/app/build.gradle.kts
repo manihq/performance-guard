@@ -28,8 +28,8 @@ android {
 
 dependencies {
     implementation(project(":feature-dashboard"))
-    implementation(project(":feature-invoice"))
-    implementation(project(":feature-customer"))
+    implementation(project(":feature-cards"))
+    implementation(project(":feature-profile"))
     implementation(libs.kotlinx.coroutines.android)
     implementation(platform(libs.compose.bom))
     implementation(libs.compose.ui)

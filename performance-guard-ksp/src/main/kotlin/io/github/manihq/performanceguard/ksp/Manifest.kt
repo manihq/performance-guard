@@ -19,7 +19,7 @@ data class ManifestEntry(
  * Manifest format (schema v1), read by `performance-guard-report`:
  *
  * ```json
- * { "schemaVersion": 1, "kind": "manifest", "idFormat": 1, "module": ":feature-invoice",
+ * { "schemaVersion": 1, "kind": "manifest", "idFormat": 1, "module": ":feature-cards",
  *   "functions": [ { "id": "...", "displayName": "...", "module": "...", "packageName": "...",
  *                    "className": "...", "functionName": "...", "sourceFile": "Repo.kt",
  *                    "line": 12, "suspend": true } ] }

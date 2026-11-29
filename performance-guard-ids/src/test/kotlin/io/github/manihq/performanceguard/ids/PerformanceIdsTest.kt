@@ -7,17 +7,17 @@ class PerformanceIdsTest {
 
     @Test
     fun `member function`() {
-        val key = DeclarationKey("com.app.invoice.InvoiceRepository", null, "createInvoice", listOf("com.app.invoice.InvoiceRequest"))
+        val key = DeclarationKey("com.app.cards.CardRepository", null, "loadCards", listOf("com.app.cards.CardQuery"))
         assertEquals(
-            "com.app.invoice.InvoiceRepository#createInvoice(com.app.invoice.InvoiceRequest)",
+            "com.app.cards.CardRepository#loadCards(com.app.cards.CardQuery)",
             PerformanceIds.format(key),
         )
     }
 
     @Test
     fun `top-level extension function`() {
-        val key = DeclarationKey("com.app.invoice", "kotlin.String", "toInvoiceNumber", listOf("kotlin.Int"))
-        assertEquals("com.app.invoice#kotlin.String.toInvoiceNumber(kotlin.Int)", PerformanceIds.format(key))
+        val key = DeclarationKey("com.app.cards", "kotlin.String", "toCardTitle", listOf("kotlin.Int"))
+        assertEquals("com.app.cards#kotlin.String.toCardTitle(kotlin.Int)", PerformanceIds.format(key))
     }
 
     @Test
@@ -35,17 +35,17 @@ class PerformanceIdsTest {
     @Test
     fun `explicit name wins over the derived id`() {
         val key = DeclarationKey("com.app.Repo", null, "load", emptyList())
-        assertEquals("invoice.load", PerformanceIds.resolve(" invoice.load ", key))
+        assertEquals("cards.load", PerformanceIds.resolve(" cards.load ", key))
         assertEquals("com.app.Repo#load()", PerformanceIds.resolve("", key))
         assertEquals("com.app.Repo#load()", PerformanceIds.resolve(null, key))
     }
 
     @Test
     fun `display names are short`() {
-        assertEquals("InvoiceRepository#createInvoice", PerformanceIds.displayName("com.app.InvoiceRepository#createInvoice(com.app.Req)"))
+        assertEquals("CardRepository#loadCards", PerformanceIds.displayName("com.app.CardRepository#loadCards(com.app.Query)"))
         assertEquals("Inner#run", PerformanceIds.displayName("com.app.Outer.Inner#run()"))
-        assertEquals("String.toInvoiceNumber", PerformanceIds.displayName("com.app#kotlin.String.toInvoiceNumber(kotlin.Int)"))
-        assertEquals("invoice.load", PerformanceIds.displayName("invoice.load"))
+        assertEquals("String.toCardTitle", PerformanceIds.displayName("com.app#kotlin.String.toCardTitle(kotlin.Int)"))
+        assertEquals("cards.load", PerformanceIds.displayName("cards.load"))
     }
 
     @Test

@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <application>
+        <!-- Configures the runtime before Application.onCreate. Only present in builds where
+             Performance Guard is enabled, because only those depend on this library. -->
+        <provider
+            android:name="io.github.manihq.performanceguard.android.PerformanceGuardInitializer"
+            android:authorities="${applicationId}.performance-guard"
+            android:exported="false"
+            android:initOrder="1000" />
+
+        <!-- Lets a test harness ask for results before it stops the app:
+             adb shell am broadcast -a io.github.manihq.performanceguard.FLUSH -p <package> -->
+        <receiver
+            android:name="io.github.manihq.performanceguard.android.FlushReceiver"
+            android:exported="true"
+            tools:ignore="ExportedReceiver">
+            <intent-filter>
+                <action android:name="io.github.manihq.performanceguard.FLUSH" />
+            </intent-filter>
+        </receiver>
+    </application>
+</manifest>

@@ -16,9 +16,34 @@ jobs:
           java-version: 17
       - uses: gradle/actions/setup-gradle@v4
       - run: chmod +x gradlew
-      - run: ./gradlew build publishToMavenLocal --stacktrace
-      - if: failure()
+
+      - name: Build and test the libraries
+        run: ./gradlew build publishToMavenLocal --stacktrace
+
+      # End to end, through the real Gradle plugin: annotate -> KSP -> IR -> tests -> report -> baseline -> check.
+      - name: "Sample: record a baseline"
+        run: ./gradlew -p sample performanceGuardUpdateBaseline -PperformanceGuard=true --stacktrace
+
+      - name: "Sample: unchanged code passes"
+        run: ./gradlew -p sample performanceGuardCheck -PperformanceGuard=true -PsampleRun=2
+
+      - name: "Sample: an injected 15 ms slowdown fails the check"
+        run: |
+          if ./gradlew -p sample performanceGuardCheck -PperformanceGuard=true -PsampleRun=3 -PsampleSlowdownMs=15; then
+            echo "::error::performanceGuardCheck should have failed"
+            exit 1
+          fi
+          grep "InvoiceRepository#loadInvoices" sample/build/performance-guard/performance-check.txt | grep FAIL
+
+      - name: "Sample: Android app builds with instrumentation"
+        run: ./gradlew -p sample :app:assembleDebug -PperformanceGuard=true
+
+      - if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: test-reports
-          path: '**/build/reports/tests/'
+          name: performance-guard-results
+          path: |
+            sample/build/performance-guard/
+            sample/performance-baseline.json
+            **/build/reports/tests/
+          if-no-files-found: ignore

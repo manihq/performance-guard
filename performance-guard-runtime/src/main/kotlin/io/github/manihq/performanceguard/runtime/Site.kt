@@ -26,7 +26,8 @@ public class Site internal constructor(
 ) {
     public val isSuspend: Boolean = flags and Flags.SUSPEND != 0
     private val tracing: Boolean = flags and Flags.TRACING != 0
-    internal val traceName: String = traceSectionName(id)
+    /** Name used for platform trace sections (at most 127 characters). */
+    public val traceName: String = traceSectionName(id)
 
     private val sampleEvery: Long
     private val sampleProbability: Double

@@ -16,7 +16,6 @@ dependencyResolutionManagement {
 
 rootProject.name = "performance-guard"
 
-// runtime-android, cli and gradle-plugin are added as they land.
 include(
     ":performance-guard-annotations",
     ":performance-guard-ids",
@@ -24,4 +23,7 @@ include(
     ":performance-guard-ksp",
     ":performance-guard-compiler",
     ":performance-guard-report",
+    ":performance-guard-runtime-android",
+    ":performance-guard-cli",
+    ":performance-guard-gradle-plugin",
 )

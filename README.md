@@ -156,6 +156,14 @@ performanceGuard {
 }
 ```
 
+On **AGP 9**, also add this to `gradle.properties`. Performance Guard applies KSP, and KSP
+registers its generated sources through `kotlin.sourceSets`, which built-in Kotlin rejects by
+default (projects that already use KSP, e.g. for Room, have this line already):
+
+```properties
+android.disallowKotlinSourceSets=false
+```
+
 Every module that uses Kotlin (Android app, Android library or plain JVM) is configured
 automatically. The plugin adds, per module:
 

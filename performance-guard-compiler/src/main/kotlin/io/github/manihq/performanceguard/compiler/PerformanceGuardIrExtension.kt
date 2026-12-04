@@ -50,7 +50,7 @@ import org.jetbrains.kotlin.ir.util.fileOrNull
 import org.jetbrains.kotlin.ir.util.fqNameWhenAvailable
 import org.jetbrains.kotlin.ir.util.getAnnotation
 import org.jetbrains.kotlin.ir.util.hasAnnotation
-import org.jetbrains.kotlin.ir.visitors.IrElementVisitorVoid
+import org.jetbrains.kotlin.ir.visitors.IrVisitorVoid
 import org.jetbrains.kotlin.ir.visitors.acceptChildrenVoid
 import org.jetbrains.kotlin.ir.visitors.acceptVoid
 import org.jetbrains.kotlin.name.CallableId
@@ -83,7 +83,7 @@ class PerformanceGuardIrExtension(
 
     override fun generate(moduleFragment: IrModuleFragment, pluginContext: IrPluginContext) {
         val targets = mutableListOf<Pair<IrFile, IrSimpleFunction>>()
-        moduleFragment.acceptVoid(object : IrElementVisitorVoid {
+        moduleFragment.acceptVoid(object : IrVisitorVoid() {
             override fun visitElement(element: org.jetbrains.kotlin.ir.IrElement) {
                 element.acceptChildrenVoid(this)
             }

@@ -26,7 +26,7 @@ dependencies {
 }
 
 // `java -jar performance-guard-cli-<version>-all.jar compare ...` for CI systems without Gradle.
-val fatJar by tasks.registering(Jar::class) {
+val fatJar = tasks.register<Jar>("fatJar") {
     archiveClassifier.set("all")
     manifest { attributes["Main-Class"] = "io.github.manihq.performanceguard.cli.MainKt" }
     duplicatesStrategy = DuplicatesStrategy.EXCLUDE

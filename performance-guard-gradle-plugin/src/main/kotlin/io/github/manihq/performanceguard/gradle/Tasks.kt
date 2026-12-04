@@ -27,10 +27,12 @@ import org.gradle.api.tasks.PathSensitivity
 import org.gradle.api.tasks.TaskAction
 import org.gradle.api.tasks.UntrackedTask
 import org.gradle.process.ExecOperations
+import org.gradle.work.DisableCachingByDefault
 import java.io.ByteArrayOutputStream
 import javax.inject.Inject
 
 /** Merges every module's raw results and KSP manifests into `performance-report.json`. */
+@DisableCachingByDefault(because = "Merging small JSON files is cheaper than a cache round trip")
 abstract class PerformanceGuardReportTask : DefaultTask() {
 
     @get:InputFiles
@@ -68,6 +70,7 @@ abstract class PerformanceGuardReportTask : DefaultTask() {
 }
 
 /** Compares the report with the baseline. Fails the build on regressions. */
+@DisableCachingByDefault(because = "A pass/fail verdict should always be computed from the current report")
 abstract class PerformanceGuardCheckTask : DefaultTask() {
 
     @get:InputFile
@@ -131,6 +134,7 @@ abstract class PerformanceGuardCheckTask : DefaultTask() {
 }
 
 /** Writes the current report as the new baseline. */
+@DisableCachingByDefault(because = "Writes a source file the user commits")
 abstract class PerformanceGuardUpdateBaselineTask : DefaultTask() {
 
     @get:InputFile

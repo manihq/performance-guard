@@ -12,7 +12,8 @@ import org.gradle.api.tasks.testing.Test
  * plugins { id("io.github.manihq.performance-guard") version "<version>" }
  * ```
  *
- * Every module that applies the Kotlin JVM or Kotlin Android plugin is then set up
+ * Every Kotlin JVM module and every Android module (AGP 8 with the Kotlin Android plugin, or
+ * AGP 9 with built-in Kotlin) is then set up
  * automatically (KSP processor, compiler plugin, runtime, test output), and the root
  * project gets `performanceGuardReport`, `performanceGuardCheck` and
  * `performanceGuardUpdateBaseline`.
@@ -31,7 +32,10 @@ class PerformanceGuardPlugin : Plugin<Project> {
         RootTasks.register(project, extension)
 
         project.allprojects { module ->
-            listOf("org.jetbrains.kotlin.jvm", "org.jetbrains.kotlin.android").forEach { id ->
+            // AGP 9 compiles Kotlin itself ("built-in Kotlin") and no longer applies
+            // org.jetbrains.kotlin.android, so Android modules are recognised by the AGP plugin IDs.
+            // Applying the module plugin twice is a no-op, so a module matching several IDs is fine.
+            KOTLIN_MODULE_PLUGINS.forEach { id ->
                 module.pluginManager.withPlugin(id) {
                     module.pluginManager.apply(PerformanceGuardModulePlugin::class.java)
                 }
@@ -60,6 +64,12 @@ class PerformanceGuardPlugin : Plugin<Project> {
 
     internal companion object {
         const val RAW_DIR = "performance-guard/raw"
+        val KOTLIN_MODULE_PLUGINS = listOf(
+            "org.jetbrains.kotlin.jvm",
+            "org.jetbrains.kotlin.android",
+            "com.android.application",
+            "com.android.library",
+        )
         const val OUTPUT_DIR_PROPERTY = "performanceguard.outputDir"
 
         fun extensionOf(project: Project): PerformanceGuardExtension =

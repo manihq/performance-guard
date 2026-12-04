@@ -142,14 +142,13 @@ dependencyResolutionManagement {
 
 ### 2. Root `build.gradle.kts`
 
-Apply the plugin **once, in the root project**. Keep your Kotlin plugin declared in the same
-`plugins` block (as Android Studio's templates already do).
+Apply the plugin **once, in the root project**, in the same `plugins` block as the Android
+Gradle Plugin (as Android Studio's templates already do).
 
 ```kotlin
 plugins {
-    alias(libs.plugins.android.application) apply false
-    alias(libs.plugins.kotlin.android) apply false      // Kotlin 2.0.21
-    id("io.github.manihq.performance-guard") version "v0.1.0"
+    alias(libs.plugins.android.application) apply false  // AGP 9.x, built-in Kotlin 2.2.10
+    id("io.github.manihq.performance-guard") version "v0.2.0"
 }
 
 performanceGuard {
@@ -412,10 +411,10 @@ it records a baseline, checks that unchanged code passes, and checks that an inj
 
 | | Version |
 |---|---|
-| Kotlin | **2.0.21** (K2). Compiler plugins are tied to the Kotlin version they're built for. |
-| KSP | 2.0.21-1.0.28 (applied by the plugin if your module doesn't already use KSP) |
-| Android Gradle Plugin | 8.x |
-| Gradle | 8.x |
+| Kotlin | **2.2.10** (K2), the version AGP 9.x builds with. Compiler plugins are tied to the Kotlin version they're built for. Use `v0.1.0` for Kotlin 2.0.21. |
+| KSP | 2.2.10-2.0.2 (KSP2; applied by the plugin if your module doesn't already use KSP) |
+| Android Gradle Plugin | 9.x, with built-in Kotlin (modules are detected by the AGP plugin, no `org.jetbrains.kotlin.android` needed) |
+| Gradle | 9.x |
 | Android minSdk | 21 |
 | JDK | 17 to build; the runtime targets Java 11 bytecode |
 

@@ -33,6 +33,7 @@ import org.jetbrains.kotlin.ir.declarations.IrFile
 import org.jetbrains.kotlin.ir.declarations.IrFunction
 import org.jetbrains.kotlin.ir.declarations.IrModuleFragment
 import org.jetbrains.kotlin.ir.declarations.IrPackageFragment
+import org.jetbrains.kotlin.ir.declarations.IrParameterKind
 import org.jetbrains.kotlin.ir.declarations.IrSimpleFunction
 import org.jetbrains.kotlin.ir.declarations.IrValueParameter
 import org.jetbrains.kotlin.ir.expressions.IrBlockBody
@@ -49,7 +50,7 @@ import org.jetbrains.kotlin.ir.util.fileOrNull
 import org.jetbrains.kotlin.ir.util.fqNameWhenAvailable
 import org.jetbrains.kotlin.ir.util.getAnnotation
 import org.jetbrains.kotlin.ir.util.hasAnnotation
-import org.jetbrains.kotlin.ir.visitors.IrElementVisitorVoid
+import org.jetbrains.kotlin.ir.visitors.IrVisitorVoid
 import org.jetbrains.kotlin.ir.visitors.acceptChildrenVoid
 import org.jetbrains.kotlin.ir.visitors.acceptVoid
 import org.jetbrains.kotlin.name.CallableId
@@ -82,7 +83,7 @@ class PerformanceGuardIrExtension(
 
     override fun generate(moduleFragment: IrModuleFragment, pluginContext: IrPluginContext) {
         val targets = mutableListOf<Pair<IrFile, IrSimpleFunction>>()
-        moduleFragment.acceptVoid(object : IrElementVisitorVoid {
+        moduleFragment.acceptVoid(object : IrVisitorVoid() {
             override fun visitElement(element: org.jetbrains.kotlin.ir.IrElement) {
                 element.acceptChildrenVoid(this)
             }
@@ -135,7 +136,7 @@ class PerformanceGuardIrExtension(
 
         function.body = builder.irBlockBody {
             val start = irTemporary(
-                irCall(runtime.enter).apply { dispatchReceiver = irGetField(null, field) },
+                irCall(runtime.enter).apply { arguments[0] = irGetField(null, field) },
                 nameHint = "pgStart",
             )
             val outcome = irTemporary(irInt(OUTCOME_SUCCESS), nameHint = "pgOutcome", isMutable = true)
@@ -157,16 +158,16 @@ class PerformanceGuardIrExtension(
                 +irSet(
                     outcome,
                     irCall(runtime.classify).apply {
-                        dispatchReceiver = irGetObject(runtime.runtimeClass)
-                        putValueArgument(0, irGet(error))
+                        arguments[0] = irGetObject(runtime.runtimeClass)
+                        arguments[1] = irGet(error)
                     },
                 )
                 +Compat.throwExpression(startOffset, endOffset, context.irBuiltIns.nothingType, irGet(error))
             }
             val finallyCall = irCall(runtime.exit).apply {
-                dispatchReceiver = irGetField(null, field)
-                putValueArgument(0, irGet(start))
-                putValueArgument(1, irGet(outcome))
+                arguments[0] = irGetField(null, field)
+                arguments[1] = irGet(start)
+                arguments[2] = irGet(outcome)
             }
 
             +irReturn(
@@ -211,12 +212,13 @@ class PerformanceGuardIrExtension(
             field.startOffset,
             field.endOffset,
             builder.irCall(runtime.site).apply {
-                dispatchReceiver = builder.irGetObject(runtime.runtimeClass)
-                putValueArgument(0, builder.irString(id))
-                putValueArgument(1, builder.irString(settings.module))
-                putValueArgument(2, builder.irInt(flags))
-                putValueArgument(3, Compat.doubleConst(field.startOffset, field.endOffset, context.irBuiltIns.doubleType, settings.samplingRate))
-                putValueArgument(4, builder.irInt(settings.bufferCapacity))
+                // Kotlin 2.2 argument list: the dispatch receiver comes first, then the value arguments.
+                arguments[0] = builder.irGetObject(runtime.runtimeClass)
+                arguments[1] = builder.irString(id)
+                arguments[2] = builder.irString(settings.module)
+                arguments[3] = builder.irInt(flags)
+                arguments[4] = Compat.doubleConst(field.startOffset, field.endOffset, context.irBuiltIns.doubleType, settings.samplingRate)
+                arguments[5] = builder.irInt(settings.bufferCapacity)
             },
         )
         file.declarations.add(field)
@@ -244,7 +246,7 @@ class PerformanceGuardIrExtension(
     }
 
     private fun explicitName(function: IrSimpleFunction): String? =
-        (function.getAnnotation(ANNOTATION)?.getValueArgument(0) as? IrConst<*>)?.value as? String
+        (function.getAnnotation(ANNOTATION)?.arguments?.getOrNull(0) as? IrConst)?.value as? String
 
     private fun declarationKey(function: IrSimpleFunction): DeclarationKey {
         val owner = when (val parent = function.parent) {
@@ -254,9 +256,9 @@ class PerformanceGuardIrExtension(
         }
         return DeclarationKey(
             owner = owner,
-            receiver = function.extensionReceiverParameter?.let { typeName(it.type) },
+            receiver = function.parameters.firstOrNull { it.kind == IrParameterKind.ExtensionReceiver }?.let { typeName(it.type) },
             name = function.name.asString(),
-            parameterTypes = function.valueParameters.map(::parameterTypeName),
+            parameterTypes = function.parameters.filter { it.kind == IrParameterKind.Regular }.map(::parameterTypeName),
         )
     }
 

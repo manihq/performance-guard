@@ -11,7 +11,7 @@ import org.jetbrains.kotlin.ir.types.IrType
 /**
  * Every IR node constructor whose shape changes between Kotlin versions lives here,
  * so moving to a new Kotlin version means touching one small file (risk R1).
- * Written against Kotlin 2.0.21.
+ * Written against Kotlin 2.2.10.
  */
 internal object Compat {
     fun throwExpression(startOffset: Int, endOffset: Int, nothingType: IrType, value: IrExpression): IrExpression =

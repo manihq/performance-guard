@@ -44,7 +44,7 @@ gradlePlugin {
 }
 
 // The plugin adds the runtime, KSP processor and compiler plugin with its own coordinates.
-val generateCoordinates by tasks.registering {
+val generateCoordinates = tasks.register("generateCoordinates") {
     val group = project.group.toString()
     val version = project.version.toString()
     val output = layout.buildDirectory.dir("generated/coordinates")
